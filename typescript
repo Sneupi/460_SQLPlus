@@ -1,0 +1,256 @@
+Script started on 2026-03-16 18:06:38-07:00 [TERM="screen" TTY="/dev/pts/2" COLUMNS="134" LINES="62"]
+[?2004hvenegasg1@lectura:~/460/hw3$ ./printall.sh 
+[?2004lprompt QUERY 01 - What are the names of all of the red fish?
+
+SELECT fname FROM mccann.fish WHERE fcolor='red';
+
+prompt QUERY 02 - What are the colors of all of the tanks named “lagoon”? 
+
+SELECT tcolor FROM mccann.tank WHERE tname='lagoon';
+
+prompt QUERY 03 - What is the Cartesian Product of the sname field from Species with the tname field from Tank? List each (sname,tname) pair only once.
+
+SELECT DISTINCT sname,tname FROM mccann.species,mccann.tank;
+
+prompt QUERY 04 - What are the colors of the sharks (in alphabetical order)?
+
+SELECT DISTINCT fcolor 
+FROM mccann.fish JOIN mccann.species USING (sno) 
+WHERE sname='shark' 
+ORDER BY fcolor;
+
+prompt QUERY 05 - What is the name of the heaviest fish?
+
+SELECT fname 
+FROM mccann.fish 
+WHERE fweight=(SELECT MAX(fweight) FROM mccann.fish);
+
+prompt QUERY 06 - What are the names of the fish that are sharks and live in cesspools?
+
+SELECT fname 
+FROM mccann.fish JOIN mccann.species USING (sno) JOIN mccann.tank USING (tno) 
+WHERE sname='shark' AND tname='cesspool';
+
+prompt QUERY 07 - The database contains names of species, tanks, and fish. Display a result containing all of these names.
+
+SELECT sname,tname,fname 
+FROM mccann.fish JOIN mccann.species USING (sno) JOIN mccann.tank USING (tno);
+
+prompt QUERY 08 - What are the names of species found in puddles?
+
+SELECT DISTINCT sname 
+FROM mccann.fish JOIN mccann.species USING (sno) JOIN mccann.tank USING (tno) 
+WHERE tname='puddle';
+
+prompt QUERY 09 - What are the names of species that are found in the same tank with a shark? List each species name only once in the result.
+
+SELECT UNIQUE sname 
+FROM mccann.fish JOIN mccann.species USING (sno) 
+WHERE tno IN (
+    SELECT tno 
+    FROM mccann.fish JOIN mccann.species USING (sno) 
+    WHERE sname='shark'
+    ) 
+    AND NOT sname='shark';
+
+prompt QUERY 10 - What are the names of the fish that have been born and are swimming? 
+
+SELECT fname 
+FROM mccann.fish 
+WHERE fno IN (
+    (SELECT fno FROM mccann.event WHERE enote='Born') 
+    INTERSECT 
+    (SELECT fno FROM mccann.event WHERE enote='Swimming')
+);
+
+prompt QUERY 11 - What are the names of the fish that have been born but are NOT swimming?
+
+SELECT fname 
+FROM mccann.fish 
+WHERE fno IN (
+    (SELECT fno FROM mccann.event WHERE enote='Born') 
+    MINUS 
+    (SELECT fno FROM mccann.event WHERE enote='Swimming')
+);
+
+prompt QUERY 12 - What are the colors of the fish and the average weight of the fish of each color? Include in your result only those colors (with the associated average weights, of course) that have an average group weight under 40, and list the results in descending order by weight.
+
+SELECT fcolor,AVG(fweight) 
+FROM mccann.fish 
+GROUP BY fcolor HAVING AVG(fweight) < 40 
+ORDER BY AVG(fweight) DESC;
+
+prompt QUERY 13 - What are the names of the species that eat herring that have a representative in all green tanks? 
+
+SELECT sname 
+FROM mccann.species s
+WHERE s.sfood = 'herring'
+AND NOT EXISTS (
+    SELECT t.tno 
+    FROM mccann.tank t 
+    WHERE t.tcolor = 'green'
+    MINUS
+    SELECT f.tno 
+    FROM mccann.fish f 
+    WHERE f.sno = s.sno
+);
+
+[?2004hvenegasg1@lectura:~/460/hw3$ ./login.sh 
+[?2004l
+SQL*Plus: Release 19.0.0.0.0 - Production on Mon Mar 16 18:06:46 2026
+Version 19.8.0.0.0
+
+Copyright (c) 1982, 2020, Oracle.  All rights reserved.
+
+
+Connected to:
+Oracle Database 11g Enterprise Edition Release 11.2.0.3.0 - 64bit Production
+With the Partitioning, OLAP, Data Mining and Real Application Testing options
+
+SQL> @quer    runall.sql
+QUERY 01 - What are the names of all of the red fish?
+
+FNAME
+----------
+albert
+george
+jill
+kilroy
+
+QUERY 02 - What are the colors of all of the tanks named “lagoon”?
+
+TCOLOR
+------
+red
+green
+
+QUERY 03 - What is the Cartesian Product of the sname field from Species with the tname field from Tank? List each (sname,tname) pair only once.
+
+SNAME	   TNAME
+---------- ----------
+shark	   puddle
+shark	   cesspool
+shark	   lagoon
+shark	   beach
+guppy	   lagoon
+dolphin    beach
+dolphin    lagoon
+guppy	   puddle
+guppy	   cesspool
+dolphin    cesspool
+dolphin    puddle
+
+SNAME	   TNAME
+---------- ----------
+guppy	   beach
+
+12 rows selected.
+
+QUERY 04 - What are the colors of the sharks (in alphabetical order)?
+
+FCOLOR
+------
+blue
+orange
+purple
+red
+white
+
+QUERY 05 - What is the name of the heaviest fish?
+
+FNAME
+----------
+darron
+
+QUERY 06 - What are the names of the fish that are sharks and live in cesspools?
+
+FNAME
+----------
+darron
+george
+elsie
+killer
+bonnie
+charlie
+
+6 rows selected.
+
+QUERY 07 - The database contains names of species, tanks, and fish. Display a result containing all of these names.
+
+SNAME	   TNAME      FNAME
+---------- ---------- ----------
+guppy	   puddle     fran
+guppy	   puddle     kilroy
+dolphin    puddle     albert
+shark	   cesspool   darron
+shark	   cesspool   george
+guppy	   cesspool   charlie
+shark	   cesspool   elsie
+shark	   cesspool   killer
+shark	   cesspool   bonnie
+dolphin    cesspool   indira
+shark	   lagoon     cory
+
+SNAME	   TNAME      FNAME
+---------- ---------- ----------
+dolphin    lagoon     flipper
+shark	   cesspool   charlie
+dolphin    cesspool   laura
+dolphin    beach      jill
+guppy	   lagoon     helen
+dolphin    lagoon     maureen
+
+17 rows selected.
+
+QUERY 08 - What are the names of species found in puddles?
+
+SNAME
+----------
+dolphin
+guppy
+
+QUERY 09 - What are the names of species that are found in the same tank with a shark? List each species name only once in the result.
+
+SNAME
+----------
+dolphin
+guppy
+
+QUERY 10 - What are the names of the fish that have been born and are swimming?
+
+FNAME
+----------
+flipper
+
+QUERY 11 - What are the names of the fish that have been born but are NOT swimming?
+
+FNAME
+----------
+indira
+jill
+albert
+laura
+maureen
+
+QUERY 12 - What are the colors of the fish and the average weight of the fish of each color? Include in your result only those colors (with the associated average weights, of course) that have an average group weight under 40, and list the results in descending order by weight.
+
+FCOLOR AVG(FWEIGHT)
+------ ------------
+red	      38.75
+black		 35
+orange	       19.5
+purple		 12
+
+QUERY 13 - What are the names of the species that eat herring that have a representative in all green tanks?
+
+SNAME
+----------
+dolphin
+
+SQL> exit
+Disconnected from Oracle Database 11g Enterprise Edition Release 11.2.0.3.0 - 64bit Production
+With the Partitioning, OLAP, Data Mining and Real Application Testing options
+[?2004hvenegasg1@lectura:~/460/hw3$ exit
+[?2004lexit
+
+Script done on 2026-03-16 18:06:56-07:00 [COMMAND_EXIT_CODE="0"]
